@@ -19,24 +19,31 @@
                    FontSize="24"
                    FontWeight="SemiBold" />
 
-        <StackPanel Grid.Row="1"
-                    Margin="0,12,0,12"
-                    Orientation="Horizontal">
+        <DockPanel Grid.Row="1"
+                   Margin="0,12,0,12">
 
-            <TextBlock Text="Документ: " />
-            <TextBlock Text="{Binding DocumentTitle}"
-                       FontWeight="SemiBold" />
+            <Button DockPanel.Dock="Right"
+                    Width="110"
+                    Height="28"
+                    Content="Обновить"
+                    Command="{Binding RefreshCommand}" />
 
-            <TextBlock Margin="24,0,0,0"
-                       Text="Помещений: " />
-            <TextBlock Text="{Binding RoomCount}"
-                       FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Документ: " />
+                <TextBlock Text="{Binding DocumentTitle}"
+                           FontWeight="SemiBold" />
 
-            <TextBlock Margin="24,0,0,0"
-                       Text="Нарушений: " />
-            <TextBlock Text="{Binding IssueCount}"
-                       FontWeight="SemiBold" />
-        </StackPanel>
+                <TextBlock Margin="24,0,0,0"
+                           Text="Помещений: " />
+                <TextBlock Text="{Binding RoomCount}"
+                           FontWeight="SemiBold" />
+
+                <TextBlock Margin="24,0,0,0"
+                           Text="Нарушений: " />
+                <TextBlock Text="{Binding IssueCount}"
+                           FontWeight="SemiBold" />
+            </StackPanel>
+        </DockPanel>
 
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding Issues}"

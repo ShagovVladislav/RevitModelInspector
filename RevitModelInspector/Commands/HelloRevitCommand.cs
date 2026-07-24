@@ -6,6 +6,8 @@ using RevitModelInspector.Core.Models;
 using RevitModelInspector.Core.Rules;
 using RevitModelInspector.Views;
 using System.Windows.Interop;
+using RevitModelInspector.ExternalEvents;
+using RevitModelInspector.Inspection;
 using RevitModelInspector.ViewModels;
 
 namespace RevitModelInspector.Commands;
@@ -14,6 +16,9 @@ namespace RevitModelInspector.Commands;
 public sealed class HelloRevitCommand : IExternalCommand
 {
     private static InspectorWindow? _inspectorWindow;
+    private static RefreshInspectorExternalEventHandler? _refreshHandler;
+    private static ExternalEvent? _refreshExternalEvent;
+    private static readonly RoomInspectionService InspectionService = new(new RequiredRoomFieldsRule());
     
     public Result Execute(
         ExternalCommandData commandData,
@@ -33,28 +38,12 @@ public sealed class HelloRevitCommand : IExternalCommand
 
             var document = uiDocument.Document;
 
-            using var collector =
-                new FilteredElementCollector(document);
+            var inspection = InspectionService.Inspect(document);
 
-            var rooms = collector
-                .OfCategory(BuiltInCategory.OST_Rooms)
-                .WhereElementIsNotElementType()
-                .OfType<Room>()
-                .ToArray();
-
-            var roomData = rooms
-                .Select(room => new ElementData(
-                    id: room.Id.Value,
-                    category: ElementCategory.Room,
-                    name: room.Name,
-                    number: room.Number))
-                .ToArray();
-
-            var rule = new RequiredRoomFieldsRule();
-            var issues = rule.Check(roomData);
-
-            var viewModel = new InspectorViewModel(document.Title, rooms.Length, issues);
+            EnsureRefreshExternalEvent();
+            var viewModel = new InspectorViewModel(inspection.DocumentTitle, inspection.RoomCount, inspection.Issues, RequestRefresh);
             
+            _refreshHandler!.SetViewModel(viewModel);
             ShowInspectorWindow(commandData.Application, viewModel);
 
             return Result.Succeeded;
@@ -82,8 +71,30 @@ public sealed class HelloRevitCommand : IExternalCommand
             Owner = uiApp.MainWindowHandle
         };
 
-        _inspectorWindow.Closed += (_, _) => _inspectorWindow = null;
+        _inspectorWindow.Closed += (_, _) =>
+        {
+            _inspectorWindow = null;
+
+            _refreshExternalEvent?.Dispose();
+            _refreshExternalEvent = null;
+            _refreshHandler = null;
+        };
         
         _inspectorWindow.Show();
+    }
+
+    private static void EnsureRefreshExternalEvent()
+    {
+        if (_refreshHandler is not null)
+            return;
+        
+        _refreshHandler = new RefreshInspectorExternalEventHandler(InspectionService);
+        
+        _refreshExternalEvent = ExternalEvent.Create(_refreshHandler);
+    }
+
+    private static void RequestRefresh()
+    {
+        _refreshExternalEvent?.Raise();
     }
 }
