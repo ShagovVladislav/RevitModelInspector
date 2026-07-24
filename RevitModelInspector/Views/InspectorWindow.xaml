@@ -1,0 +1,67 @@
+﻿<Window x:Class="RevitModelInspector.Views.InspectorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Revit Model Inspector"
+        Width="900"
+        Height="500"
+        MinWidth="700"
+        MinHeight="350"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Revit Model Inspector"
+                   FontSize="24"
+                   FontWeight="SemiBold" />
+
+        <StackPanel Grid.Row="1"
+                    Margin="0,12,0,12"
+                    Orientation="Horizontal">
+
+            <TextBlock Text="Документ: " />
+            <TextBlock Text="{Binding DocumentTitle}"
+                       FontWeight="SemiBold" />
+
+            <TextBlock Margin="24,0,0,0"
+                       Text="Помещений: " />
+            <TextBlock Text="{Binding RoomCount}"
+                       FontWeight="SemiBold" />
+
+            <TextBlock Margin="24,0,0,0"
+                       Text="Нарушений: " />
+            <TextBlock Text="{Binding IssueCount}"
+                       FontWeight="SemiBold" />
+        </StackPanel>
+
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Issues}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ElementId"
+                                    Binding="{Binding ElementId}"
+                                    Width="110" />
+
+                <DataGridTextColumn Header="Правило"
+                                    Binding="{Binding RuleId}"
+                                    Width="100" />
+
+                <DataGridTextColumn Header="Важность"
+                                    Binding="{Binding Severity}"
+                                    Width="110" />
+
+                <DataGridTextColumn Header="Описание"
+                                    Binding="{Binding Message}"
+                                    Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

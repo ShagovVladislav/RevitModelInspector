@@ -4,12 +4,17 @@ using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI;
 using RevitModelInspector.Core.Models;
 using RevitModelInspector.Core.Rules;
+using RevitModelInspector.Views;
+using System.Windows.Interop;
+using RevitModelInspector.ViewModels;
 
 namespace RevitModelInspector.Commands;
 
 [Transaction(TransactionMode.ReadOnly)]
 public sealed class HelloRevitCommand : IExternalCommand
 {
+    private static InspectorWindow? _inspectorWindow;
+    
     public Result Execute(
         ExternalCommandData commandData,
         ref string message,
@@ -17,7 +22,7 @@ public sealed class HelloRevitCommand : IExternalCommand
     {
         try
         {
-            UIDocument? uiDocument =
+            var uiDocument =
                 commandData.Application.ActiveUIDocument;
 
             if (uiDocument is null)
@@ -26,18 +31,18 @@ public sealed class HelloRevitCommand : IExternalCommand
                 return Result.Cancelled;
             }
 
-            Document document = uiDocument.Document;
+            var document = uiDocument.Document;
 
             using var collector =
                 new FilteredElementCollector(document);
 
-            Room[] rooms = collector
+            var rooms = collector
                 .OfCategory(BuiltInCategory.OST_Rooms)
                 .WhereElementIsNotElementType()
                 .OfType<Room>()
                 .ToArray();
 
-            ElementData[] roomData = rooms
+            var roomData = rooms
                 .Select(room => new ElementData(
                     id: room.Id.Value,
                     category: ElementCategory.Room,
@@ -46,16 +51,11 @@ public sealed class HelloRevitCommand : IExternalCommand
                 .ToArray();
 
             var rule = new RequiredRoomFieldsRule();
-            IReadOnlyCollection<ModelIssue> issues =
-                rule.Check(roomData);
+            var issues = rule.Check(roomData);
 
-            TaskDialog.Show(
-                "Revit Model Inspector",
-                $"""
-                 Документ: {document.Title}
-                 Найдено помещений: {rooms.Length}
-                 Найдено нарушений: {issues.Count}
-                 """);
+            var viewModel = new InspectorViewModel(document.Title, rooms.Length, issues);
+            
+            ShowInspectorWindow(commandData.Application, viewModel);
 
             return Result.Succeeded;
         }
@@ -64,5 +64,26 @@ public sealed class HelloRevitCommand : IExternalCommand
             message = exception.Message;
             return Result.Failed;
         }
+    }
+
+    private static void ShowInspectorWindow(UIApplication uiApp, InspectorViewModel viewModel)
+    {
+        if (_inspectorWindow is not null)
+        {
+            _inspectorWindow.DataContext = viewModel;
+            _inspectorWindow.Activate();
+            return;
+        }
+        
+        _inspectorWindow = new InspectorWindow(viewModel);
+
+        var helper = new WindowInteropHelper(_inspectorWindow)
+        {
+            Owner = uiApp.MainWindowHandle
+        };
+
+        _inspectorWindow.Closed += (_, _) => _inspectorWindow = null;
+        
+        _inspectorWindow.Show();
     }
 }
