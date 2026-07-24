@@ -1,0 +1,40 @@
+# Build outputs
+**/bin/
+**/obj/
+artifacts/
+
+# Visual Studio
+.vs/
+**/.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider / IntelliJ
+.idea/
+**/.idea/
+*.sln.iml
+*.DotSettings.user
+
+# Test results and coverage
+TestResults/
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+coverage-*/
+
+# ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# Local Codex workspace metadata
+.agents/
+.codex/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini

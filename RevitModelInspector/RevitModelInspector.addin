@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Assembly>C:\Users\Владислав\Documents\Cube\RevitModelInspector\RevitModelInspector\bin\Debug\net8.0-windows\RevitModelInspector.dll</Assembly>
+
+    <AddInId>371bc234-b589-4eb6-86d1-f36a3b359702</AddInId>
+
+    <FullClassName>RevitModelInspector.Commands.HelloRevitCommand</FullClassName>
+
+    <Text>Revit Model Inspector</Text>
+
+    <Description>Проверка BIM-модели на типовые ошибки.</Description>
+
+    <VendorId>dev.vladislav</VendorId>
+
+    <VendorDescription>Vladislav</VendorDescription>
+
+    <VisibilityMode>NotVisibleWhenNoActiveDocument</VisibilityMode>
+  </AddIn>
+</RevitAddIns>
