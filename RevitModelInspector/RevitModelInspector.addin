@@ -1,5 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Revit Model Inspector</Name>
+
+    <Assembly>C:\Users\Владислав\Documents\Cube\RevitModelInspector\RevitModelInspector\bin\Debug\net8.0-windows\RevitModelInspector.dll</Assembly>
+
+    <AddInId>5B8A9B4E-8E76-4A4C-9AA0-BA8C3F467A12</AddInId>
+
+    <FullClassName>RevitModelInspector.Application.RevitModelInspectorApplication</FullClassName>
+
+    <VendorId>dev.vladislav</VendorId>
+
+    <VendorDescription>Vladislav</VendorDescription>
+  </AddIn>
   <AddIn Type="Command">
     <Assembly>C:\Users\Владислав\Documents\Cube\RevitModelInspector\RevitModelInspector\bin\Debug\net8.0-windows\RevitModelInspector.dll</Assembly>
 
