@@ -7,12 +7,12 @@ namespace RevitModelInspector.Inspection;
 
 public class RoomInspectionService
 {
-    private readonly IModelRule _rule;
+    private readonly IReadOnlyCollection<IModelRule> _rules;
 
-    public RoomInspectionService(IModelRule rule)
+    public RoomInspectionService(IEnumerable<IModelRule> rules)
     {
-        ArgumentNullException.ThrowIfNull(rule);
-        _rule = rule;
+        ArgumentNullException.ThrowIfNull(rules);
+        _rules = rules.ToArray();
     }
 
     public ModelInspectionResult Inspect(Document doc)
@@ -35,7 +35,7 @@ public class RoomInspectionService
                 GetStringParameter(room, BuiltInParameter.ROOM_NUMBER)))
             .ToArray();
 
-        var issues = _rule.Check(roomData);
+        var issues = _rules.SelectMany(rule => rule.Check(roomData)).ToArray();
         
         return new ModelInspectionResult(doc.Title, rooms.Length, issues);
     }

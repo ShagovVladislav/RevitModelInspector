@@ -18,7 +18,7 @@ public sealed class HelloRevitCommand : IExternalCommand
     private static InspectorWindow? _inspectorWindow;
     private static RefreshInspectorExternalEventHandler? _refreshHandler;
     private static ExternalEvent? _refreshExternalEvent;
-    private static readonly RoomInspectionService InspectionService = new(new RequiredRoomFieldsRule());
+    private static readonly RoomInspectionService InspectionService = new([new RequiredRoomFieldsRule(), new DuplicateRoomNumberRule()]);
     private static ShowElementExternalEventHandler? _showElementHandler;
     private static ExternalEvent? _showElementExternalEvent;
     private static FixRoomExternalEventHandler? _fixRoomHandler;
@@ -48,7 +48,6 @@ public sealed class HelloRevitCommand : IExternalCommand
             var viewModel = new InspectorViewModel(inspection.DocumentTitle, inspection.RoomCount, inspection.Issues,
                 RequestRefresh, RequestShowElement, RequestFixRoom);
 
-            _refreshHandler!.SetViewModel(viewModel);
             _fixRoomHandler!.SetViewModel(viewModel);
             _refreshHandler!.SetViewModel(viewModel);
             ShowInspectorWindow(commandData.Application, viewModel);
