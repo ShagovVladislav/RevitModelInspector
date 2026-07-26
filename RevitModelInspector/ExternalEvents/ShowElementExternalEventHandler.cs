@@ -1,4 +1,5 @@
 ﻿using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI;
 
 namespace RevitModelInspector.ExternalEvents;
@@ -53,18 +54,26 @@ public sealed class ShowElementExternalEventHandler : IExternalEventHandler
 
             var element = document.GetElement(elementId);
 
-            if (element is null)
+            switch (element)
             {
-                TaskDialog.Show(
-                    "Revit Model Inspector",
-                    "Элемент больше не существует. Обновите список нарушений.");
+                case null:
+                    TaskDialog.Show(
+                        "Revit Model Inspector",
+                        "Элемент больше не существует. Обновите список нарушений.");
 
-                return;
+                    return;
+                case Room { Location: null }:
+                    TaskDialog.Show(
+                        "Revit Model Inspector",
+                        "Помещение не размещено в модели, поэтому его нельзя показать на виде.");
+                
+                    return;
+                default:
+                    uiDocument.Selection.SetElementIds([elementId]);
+
+                    uiDocument.ShowElements(elementId);
+                    break;
             }
-
-            uiDocument.Selection.SetElementIds([elementId]);
-
-            uiDocument.ShowElements(elementId);
         }
         catch (Exception e)
         {

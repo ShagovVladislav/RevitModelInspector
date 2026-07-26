@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace RevitModelInspector.Core.Models;
+﻿namespace RevitModelInspector.Core.Models;
 
 public sealed class ElementData
 {
@@ -11,16 +9,20 @@ public sealed class ElementData
     public string? Name { get; }
 
     public string? Number { get; }
+    
+    public bool IsPlaced { get; }
 
     public ElementData(
         long id,
         ElementCategory category,
         string? name,
-        string? number)
+        string? number,
+        bool isPlaced = true)
     {
         Id = id;
         Category = category;
         Name = name;
         Number = number;
+        IsPlaced = isPlaced;
     }
 }

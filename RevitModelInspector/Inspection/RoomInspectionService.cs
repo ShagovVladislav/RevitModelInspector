@@ -32,7 +32,8 @@ public class RoomInspectionService
                 room.Id.Value,
                 ElementCategory.Room,
                 GetStringParameter(room, BuiltInParameter.ROOM_NAME),
-                GetStringParameter(room, BuiltInParameter.ROOM_NUMBER)))
+                GetStringParameter(room, BuiltInParameter.ROOM_NUMBER),
+                room.Location is not null))
             .ToArray();
 
         var issues = _rules.SelectMany(rule => rule.Check(roomData)).ToArray();

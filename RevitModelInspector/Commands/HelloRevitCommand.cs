@@ -1,8 +1,6 @@
 ﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
-using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI;
-using RevitModelInspector.Core.Models;
 using RevitModelInspector.Core.Rules;
 using RevitModelInspector.Views;
 using System.Windows.Interop;
@@ -18,11 +16,14 @@ public sealed class HelloRevitCommand : IExternalCommand
     private static InspectorWindow? _inspectorWindow;
     private static RefreshInspectorExternalEventHandler? _refreshHandler;
     private static ExternalEvent? _refreshExternalEvent;
-    private static readonly RoomInspectionService InspectionService = new([new RequiredRoomFieldsRule(), new DuplicateRoomNumberRule()]);
     private static ShowElementExternalEventHandler? _showElementHandler;
     private static ExternalEvent? _showElementExternalEvent;
     private static FixRoomExternalEventHandler? _fixRoomHandler;
     private static ExternalEvent? _fixRoomExternalEvent;
+    private static readonly RoomInspectionService InspectionService = new([
+            new RequiredRoomFieldsRule(), 
+            new DuplicateRoomNumberRule(),
+            new UnplacedRoomRule()]);
 
     public Result Execute(
         ExternalCommandData commandData,
