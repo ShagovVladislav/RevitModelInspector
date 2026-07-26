@@ -27,12 +27,26 @@ public class RoomInspectionService
             .OfType<Room>()
             .ToArray();
 
-        var roomData = rooms.Select(room => 
-            new ElementData(room.Id.Value, ElementCategory.Room, room.Name, room.Number))
+        var roomData = rooms
+            .Select(room => new ElementData(
+                room.Id.Value,
+                ElementCategory.Room,
+                GetStringParameter(room, BuiltInParameter.ROOM_NAME),
+                GetStringParameter(room, BuiltInParameter.ROOM_NUMBER)))
             .ToArray();
 
         var issues = _rule.Check(roomData);
         
         return new ModelInspectionResult(doc.Title, rooms.Length, issues);
+    }
+    
+    private static string? GetStringParameter(Element element, BuiltInParameter parameterId)
+    {
+        var parameter = element.get_Parameter(parameterId);
+
+        if (parameter is null || parameter.StorageType != StorageType.String)
+            return null;
+
+        return parameter.AsString();
     }
 }

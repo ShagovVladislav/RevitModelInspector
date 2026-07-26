@@ -12,6 +12,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -22,11 +23,20 @@
         <DockPanel Grid.Row="1"
                    Margin="0,12,0,12">
 
-            <Button DockPanel.Dock="Right"
-                    Width="110"
-                    Height="28"
-                    Content="Обновить"
-                    Command="{Binding RefreshCommand}" />
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+
+                <Button Width="110"
+                        Height="28"
+                        Margin="0,0,8,0"
+                        Content="Показать"
+                        Command="{Binding ShowElementCommand}" />
+
+                <Button Width="110"
+                        Height="28"
+                        Content="Обновить"
+                        Command="{Binding RefreshCommand}" />
+            </StackPanel>
 
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Документ: " />
@@ -50,7 +60,9 @@
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   CanUserAddRows="False"
-                  SelectionMode="Single">
+                  SelectionMode="Single"
+                  SelectedItem="{Binding SelectedIssue, Mode=TwoWay}"
+                  SelectionUnit="FullRow">
 
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ElementId"
@@ -70,5 +82,45 @@
                                     Width="*" />
             </DataGrid.Columns>
         </DataGrid>
+        <Border Grid.Row="3"
+                Margin="0,12,0,0"
+                Padding="12"
+                BorderBrush="#D0D0D0"
+                BorderThickness="1"
+                CornerRadius="4">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="110" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock VerticalAlignment="Center"
+                           Text="Имя:" />
+
+                <TextBox Grid.Column="1"
+                         Margin="8,0,16,0"
+                         Text="{Binding NewRoomName,
+                                UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Column="2"
+                           VerticalAlignment="Center"
+                           Text="Номер:" />
+
+                <TextBox Grid.Column="3"
+                         Margin="8,0,16,0"
+                         Text="{Binding NewRoomNumber,
+                                UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button Grid.Column="5"
+                        Height="28"
+                        Content="Исправить"
+                        Command="{Binding FixRoomCommand}" />
+            </Grid>
+        </Border>
     </Grid>
 </Window>

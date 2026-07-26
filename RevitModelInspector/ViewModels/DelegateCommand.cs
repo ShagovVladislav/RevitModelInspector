@@ -5,16 +5,18 @@ namespace RevitModelInspector.ViewModels;
 public class DelegateCommand : ICommand
 {
     private readonly Action _execute;
+    private readonly Func<bool>? _canExecute;
 
-    public DelegateCommand(Action execute)
+    public DelegateCommand(Action execute,  Func<bool>? canExecute = null)
     {
         ArgumentNullException.ThrowIfNull(execute);
         _execute = execute;
+        _canExecute = canExecute;
     }
 
     public bool CanExecute(object? parameter)
     {
-        return true;
+        return _canExecute?.Invoke() ?? true;
     }
 
     public void Execute(object? parameter)
